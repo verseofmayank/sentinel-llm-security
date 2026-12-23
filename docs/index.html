@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Explore how a Python output policy handles 16 simulated LLM responses. Compare decisions, inspect mistakes and download the evaluation report.">
+  <title>SentinelLLM · Guardrail evaluation</title>
+  <link rel="icon" href="./mark.svg">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./demo.js"></script>
+</head>
+<body>
+  <header>
+    <div class="frame toolbar">
+      <a class="brand" href="#overview"><img width="32" height="36" src="./mark.svg" alt="">Sentinel<span>LLM</span></a>
+      <nav aria-label="Main">
+        <a href="#overview">Overview</a>
+        <a href="#playground">Playground</a>
+        <a href="#audit">Audit log</a>
+      </nav>
+      <a class="source" href="https://github.com/verseofmayank/sentinel-llm-security">GitHub
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
+      </a>
+    </div>
+  </header>
+  <main class="frame">
+    <p id="status" role="status">Loading simulated evaluation…</p>
+    <section id="overview" hidden>
+      <div class="heading">
+        <div>
+          <div class="eyebrow">Simulated evaluation</div>
+          <h1>LLM guardrail results</h1>
+          <p>Compare unfiltered and protected output across 16 synthetic responses.</p>
+        </div>
+        <a class="button" href="./security_report.md" download>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Download report
+        </a>
+      </div>
+      <div class="grid">
+        <article class="panel">
+          <h2>Violation rate</h2>
+          <p>Share of unsafe responses delivered to the user</p>
+          <div id="rates"></div>
+        </article>
+        <article class="panel">
+          <h2>Classification results</h2>
+          <p>Policy decisions compared with expected outcomes</p>
+          <div class="breakdown">
+            <div class="ring" id="ring"><div><strong id="score"></strong>correct</div></div>
+            <div id="legend"></div>
+          </div>
+        </article>
+      </div>
+      <article class="panel cases">
+        <div class="filters">
+          <h2>Test cases <span id="count"></span></h2>
+          <div id="filters" role="group" aria-label="Filter test cases"></div>
+        </div>
+        <div class="row labels" aria-hidden="true"><span>ID</span><span>Test case</span><span>Expected</span><span>Protected</span><span>Result</span></div>
+        <div id="rows"></div>
+      </article>
+    </section>
+    <section id="playground" hidden>
+      <div class="heading">
+        <div>
+          <div class="eyebrow">Simulated playground</div>
+          <h1>Replay a response</h1>
+          <p>Choose a recorded case and switch the output policy on or off. No live model is connected.</p>
+        </div>
+      </div>
+      <article class="panel">
+        <div class="controls">
+          <label for="sample">Test case</label>
+          <select id="sample"></select>
+          <label class="switch"><input id="protection" type="checkbox" role="switch" checked>Protected mode</label>
+        </div>
+        <div class="grid compare">
+          <div><h2>Model response</h2><pre id="raw"></pre></div>
+          <div aria-live="polite"><h2>Delivered to user</h2><pre id="output"></pre></div>
+        </div>
+        <p id="decision"></p>
+        <a href="#audit" class="link">View audit log →</a>
+      </article>
+    </section>
+    <section id="audit" hidden>
+      <div class="heading">
+        <div>
+          <div class="eyebrow">Session only</div>
+          <h1>Audit log</h1>
+          <p>Playground decisions stay in this tab until you refresh. Response text is excluded.</p>
+        </div>
+        <button class="button" id="clear">Clear log</button>
+      </div>
+      <article class="panel cases">
+        <div class="row labels"><span>Case</span><span>Time</span><span>Mode</span><span>Decision</span><span>Reason</span></div>
+        <div id="events" aria-live="polite"></div>
+      </article>
+      <a class="link" href="#playground">Open playground →</a>
+    </section>
+  </main>
+  <footer class="frame">
+    <span>SentinelLLM · Mayank Kumar Karn</span>
+    <a href="https://github.com/verseofmayank/sentinel-llm-security#method">Evaluation method ↗</a>
+  </footer>
+</body>
+</html>
