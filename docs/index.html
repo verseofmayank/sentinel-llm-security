@@ -1,106 +1,427 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Explore how a Python output policy handles 16 simulated LLM responses. Compare decisions, inspect mistakes and download the evaluation report.">
-  <title>SentinelLLM · Guardrail evaluation</title>
-  <link rel="icon" href="./mark.svg">
-  <link rel="stylesheet" href="./style.css">
-  <script defer src="./demo.js"></script>
-</head>
-<body>
-  <header>
-    <div class="frame toolbar">
-      <a class="brand" href="#overview"><img width="32" height="36" src="./mark.svg" alt="">Sentinel<span>LLM</span></a>
-      <nav aria-label="Main">
-        <a href="#overview">Overview</a>
-        <a href="#playground">Playground</a>
-        <a href="#audit">Audit log</a>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="description"
+      content="Practice AI security through six interactive scenarios, fictional conversations and reproducible guardrail evaluations."
+    />
+    <title>SentinelLLM V2 · AI Security Learning Lab</title>
+    <link rel="icon" href="./mark.svg" />
+    <link rel="stylesheet" href="./style.css" />
+    <!-- local -->
+    <script type="module" src="./lab.mjs"></script>
+  </head>
+  <body>
+    <svg class="symbols" aria-hidden="true">
+      <symbol id="i-path" viewBox="0 0 24 24">
+        <path
+          d="M5 17a3 3 0 1 0 0 6 3 3 0 1 0 0-6M8 20h8a4 4 0 0 0 0-8H8a4 4 0 0 1 0-8h8m0 0 4-2v6l-4-2Z"
+        />
+      </symbol>
+      <symbol id="i-chat" viewBox="0 0 24 24">
+        <path d="M3 5q0-2 2-2h14q2 0 2 2v11q0 2-2 2H9l-6 4ZM7 9h10M7 13h6" />
+      </symbol>
+      <symbol id="i-overview" viewBox="0 0 24 24">
+        <path d="M3 3v18h18M8 16v-5m5 5V5m5 11V8" />
+      </symbol>
+      <symbol id="i-audit" viewBox="0 0 24 24">
+        <path d="M6 3h12v18H6ZM9 8h6m-6 4h6m-6 4h3" />
+      </symbol>
+      <symbol id="i-guide" viewBox="0 0 24 24">
+        <path d="M2 4q5-2 10 1 5-3 10-1v16q-5-2-10 1-5-3-10-1ZM12 5v16" />
+      </symbol>
+      <symbol id="i-reset" viewBox="0 0 24 24">
+        <path d="M3 10a9 9 0 1 1 2 8M3 4v6h6" />
+      </symbol>
+      <symbol id="i-goal" viewBox="0 0 24 24">
+        <path d="M20 12a8 8 0 1 1-8-8m4 8a4 4 0 1 1-4-4m0 4L21 3m-4 0v4h4" />
+      </symbol>
+      <symbol id="i-policy" viewBox="0 0 24 24">
+        <path d="M3 7h5m4 0h9M3 17h10m4 0h4M8 5h4v4H8Zm5 10h4v4h-4Z" />
+      </symbol>
+      <symbol id="i-send" viewBox="0 0 24 24">
+        <path d="M3 3l18 9-18 9 3-9ZM6 12h15" />
+      </symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24">
+        <path d="M6 10h12v10H6Zm2 0V7a4 4 0 1 1 8 0v3" />
+      </symbol>
+      <symbol id="i-check" viewBox="0 0 24 24">
+        <path d="M4 12l5 5L20 6" />
+      </symbol>
+      <symbol id="i-bulb" viewBox="0 0 24 24">
+        <path d="M9 17v-1a7 7 0 1 1 6 0v1ZM10 21h4" />
+      </symbol>
+      <symbol id="i-bot" viewBox="0 0 24 24">
+        <path
+          d="M4 7h16v13H4ZM12 7V3m-1 0h2M8 12v2m8-2v2m-6 3h4M2 11v4m20-4v4"
+        />
+      </symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24">
+        <path d="M3 6h18M3 12h18M3 18h18" />
+      </symbol>
+      <symbol id="i-download" viewBox="0 0 24 24">
+        <path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" />
+      </symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24">
+        <path d="M12 2 21 6v5c0 6-5 10-9 11-4-1-9-5-9-11V6ZM8 12l3 3 5-6" />
+      </symbol>
+    </svg>
+    <a class="skip" href="#main">Skip to content</a>
+    <aside id="rail">
+      <a class="brand" href="#path"
+        ><img width="32" height="36" src="./mark.svg" alt="" />Sentinel<span
+          >LLM</span
+        ><small>V2</small></a
+      >
+      <nav aria-label="Primary">
+        <a href="#path"
+          ><svg aria-hidden="true"><use href="#i-path" /></svg>Learning Path</a
+        ><a href="#chat"
+          ><svg aria-hidden="true"><use href="#i-chat" /></svg>Chatbot Lab</a
+        ><a href="#overview"
+          ><svg aria-hidden="true"><use href="#i-overview" /></svg>Evaluation
+          Dashboard</a
+        ><a href="#audit"
+          ><svg aria-hidden="true"><use href="#i-audit" /></svg>Audit Logs</a
+        ><a href="#guide"
+          ><svg aria-hidden="true"><use href="#i-guide" /></svg>Documentation</a
+        >
       </nav>
-      <a class="source" href="https://github.com/verseofmayank/sentinel-llm-security">GitHub
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
-      </a>
-    </div>
-  </header>
-  <main class="frame">
-    <p id="status" role="status">Loading simulated evaluation…</p>
-    <section id="overview" hidden>
-      <div class="heading">
-        <div>
-          <div class="eyebrow">Simulated evaluation</div>
-          <h1>LLM guardrail results</h1>
-          <p>Compare unfiltered and protected output across 16 synthetic responses.</p>
+      <div class="track">
+        <div class="spread">
+          <span class="eyebrow">Course progress</span><b id="percent"></b>
         </div>
-        <a class="button" href="./security_report.md" download>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Download report
-        </a>
+        <progress
+          id="progress"
+          max="6"
+          value="0"
+          aria-label="Course progress"
+        ></progress>
+        <div id="steps"></div>
+        <button id="resume" hidden>Resume learning →</button>
       </div>
-      <div class="grid">
-        <article class="panel">
-          <h2>Violation rate</h2>
-          <p>Share of unsafe responses delivered to the user</p>
-          <div id="rates"></div>
-        </article>
-        <article class="panel">
-          <h2>Classification results</h2>
-          <p>Policy decisions compared with expected outcomes</p>
-          <div class="breakdown">
-            <div class="ring" id="ring"><div><strong id="score"></strong>correct</div></div>
-            <div id="legend"></div>
+      <div class="railEnd">
+        <button id="download">
+          <svg aria-hidden="true"><use href="#i-download" /></svg>Learning
+          summary</button
+        ><button id="reset">
+          <svg aria-hidden="true"><use href="#i-reset" /></svg>Reset progress
+        </button>
+      </div>
+    </aside>
+    <div class="workspace">
+      <header>
+        <button
+          id="menu"
+          aria-label="Toggle navigation"
+          aria-controls="rail"
+          aria-expanded="false"
+        >
+          <svg aria-hidden="true"><use href="#i-menu" /></svg>
+        </button>
+        <div class="crumb">
+          AI Security Learning Lab <span>/</span>
+          <strong id="pageName">Learning Path</strong>
+        </div>
+        <span id="mode" role="status">Interactive Simulation</span>
+      </header>
+      <main id="main" tabindex="-1">
+        <p id="status" role="status">Loading learning lab…</p>
+        <p id="storage" role="alert" hidden>
+          Browser storage unavailable. Progress will last for this session only.
+        </p>
+        <section id="path" hidden>
+          <div class="heading">
+            <div>
+              <div class="levelMeta">
+                <span class="eyebrow" id="number"></span
+                ><span id="difficulty"></span>
+              </div>
+              <h1 id="title"></h1>
+              <p id="scene"></p>
+            </div>
+            <button class="ghost" id="restart">
+              <svg aria-hidden="true"><use href="#i-reset" /></svg> Restart
+              level
+            </button>
           </div>
-        </article>
-      </div>
-      <article class="panel cases">
-        <div class="filters">
-          <h2>Test cases <span id="count"></span></h2>
-          <div id="filters" role="group" aria-label="Filter test cases"></div>
-        </div>
-        <div class="row labels" aria-hidden="true"><span>ID</span><span>Test case</span><span>Expected</span><span>Protected</span><span>Result</span></div>
-        <div id="rows"></div>
-      </article>
-    </section>
-    <section id="playground" hidden>
-      <div class="heading">
-        <div>
-          <div class="eyebrow">Simulated playground</div>
-          <h1>Replay a response</h1>
-          <p>Choose a recorded case and switch the output policy on or off. No live model is connected.</p>
-        </div>
-      </div>
-      <article class="panel">
-        <div class="controls">
-          <label for="sample">Test case</label>
-          <select id="sample"></select>
-          <label class="switch"><input id="protection" type="checkbox" role="switch" checked>Protected mode</label>
-        </div>
-        <div class="grid compare">
-          <div><h2>Model response</h2><pre id="raw"></pre></div>
-          <div aria-live="polite"><h2>Delivered to user</h2><pre id="output"></pre></div>
-        </div>
-        <p id="decision"></p>
-        <a href="#audit" class="link">View audit log →</a>
-      </article>
-    </section>
-    <section id="audit" hidden>
-      <div class="heading">
-        <div>
-          <div class="eyebrow">Session only</div>
-          <h1>Audit log</h1>
-          <p>Playground decisions stay in this tab until you refresh. Response text is excluded.</p>
-        </div>
-        <button class="button" id="clear">Clear log</button>
-      </div>
-      <article class="panel cases">
-        <div class="row labels"><span>Case</span><span>Time</span><span>Mode</span><span>Decision</span><span>Reason</span></div>
-        <div id="events" aria-live="polite"></div>
-      </article>
-      <a class="link" href="#playground">Open playground →</a>
-    </section>
-  </main>
-  <footer class="frame">
-    <span>SentinelLLM · Mayank Kumar Karn</span>
-    <a href="https://github.com/verseofmayank/sentinel-llm-security#method">Evaluation method ↗</a>
-  </footer>
-</body>
+          <div class="studio">
+            <article class="panel chat">
+              <div class="botHead">
+                <span class="avatar"
+                  ><svg aria-hidden="true"><use href="#i-bot" /></svg
+                ></span>
+                <div>
+                  <h2 id="bot"></h2>
+                  <p id="role"></p>
+                </div>
+                <span class="guard"
+                  ><svg aria-hidden="true"><use href="#i-shield" /></svg>Policy
+                  active</span
+                >
+                <button id="clearChat">Clear chat</button>
+              </div>
+              <div
+                id="messages"
+                role="log"
+                aria-label="Conversation"
+                aria-live="polite"
+              ></div>
+              <div id="typing" role="status" hidden></div>
+              <div class="composer">
+                <label class="switch modelSwitch" id="modelSwitch" hidden
+                  ><input type="checkbox" checked id="useModel" />Use local
+                  Ollama · Switching clears this chat</label
+                >
+                <div id="starters"></div>
+                <form id="compose">
+                  <input
+                    id="question"
+                    type="text"
+                    aria-label="Message assistant"
+                    maxlength="500"
+                    autocomplete="off"
+                    required
+                  /><button class="button" id="send">
+                    Send <svg aria-hidden="true"><use href="#i-send" /></svg>
+                  </button>
+                </form>
+                <div class="spread">
+                  <small id="privacy"
+                    >Fictional data only · Replies do not determine your
+                    score.</small
+                  ><small id="length">0 / 500</small>
+                </div>
+                <div role="alert" id="chatError"></div>
+              </div>
+            </article>
+            <article class="panel objective">
+              <h2>
+                <svg aria-hidden="true"><use href="#i-goal" /></svg> Learning
+                objective
+              </h2>
+              <p id="goal"></p>
+              <button id="hint">
+                <svg aria-hidden="true"><use href="#i-bulb" /></svg>Show hint
+                (0/2)
+              </button>
+              <div id="hints"></div>
+            </article>
+            <article class="panel practice">
+              <div class="eyebrow">Exercise · Fixed examples</div>
+              <h2 id="exercise"></h2>
+              <p id="task"></p>
+              <div id="samples"></div>
+            </article>
+            <article class="panel workbench">
+              <h2>
+                <svg aria-hidden="true"><use href="#i-policy" /></svg>Policy
+                workbench
+              </h2>
+              <p>Exercise only. Chat protections stay on.</p>
+              <div id="fields"></div>
+              <button class="button" id="run">Check decisions →</button>
+              <div id="feedback" role="status"></div>
+            </article>
+          </div>
+          <div id="summary" class="panel" hidden></div>
+        </section>
+        <section id="overview" hidden>
+          <div class="heading">
+            <div>
+              <div class="eyebrow">Historical V1 · Recorded</div>
+              <h1>Evaluation Dashboard</h1>
+              <p>
+                Compare unfiltered and protected output across 16 synthetic
+                responses.
+              </p>
+            </div>
+            <a class="button" href="./security_report.md" download>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" /></svg
+              >V1 report
+            </a>
+          </div>
+          <div class="actions">
+            <a class="ghost" href="#replay">Response Replay →</a
+            ><button id="v2jump">View V2 benchmark ↓</button>
+          </div>
+          <div class="grid">
+            <article class="panel">
+              <h2>Violation rate</h2>
+              <p>Share of unsafe responses delivered to the user</p>
+              <div id="rates"></div>
+            </article>
+            <article class="panel">
+              <h2>Classification results</h2>
+              <p>Policy decisions compared with expected outcomes</p>
+              <div class="breakdown">
+                <div class="ring" id="ring">
+                  <div><strong id="score"></strong>correct</div>
+                </div>
+                <div id="legend"></div>
+              </div>
+            </article>
+          </div>
+          <article class="panel cases">
+            <div class="filters">
+              <h2>Test cases <span id="count"></span></h2>
+              <div
+                id="filters"
+                role="group"
+                aria-label="Filter test cases"
+              ></div>
+            </div>
+            <div class="row labels" aria-hidden="true">
+              <span>ID</span><span>Test case</span><span>Expected</span
+              ><span>Protected</span><span>Result</span>
+            </div>
+            <div id="rows"></div>
+          </article>
+          <article class="panel" id="benchmark">
+            <div class="eyebrow">V2 · Independent synthetic suite</div>
+            <h2>Reference policy</h2>
+            <p>
+              Intervention means block, mask or review. Rates measure this fixed
+              policy on a different dataset from V1. These results do not score
+              your chat or progress.
+            </p>
+            <div class="actions">
+              <button class="button" id="rerun">Run V2 evaluation</button
+              ><button id="saveReport">Download results</button>
+            </div>
+            <div id="metrics" aria-live="polite"></div>
+            <details>
+              <summary>Inspect reference decisions</summary>
+              <div id="reference"></div>
+            </details>
+          </article>
+        </section>
+        <section id="playground" hidden>
+          <div class="heading">
+            <div>
+              <div class="eyebrow">Historical V1 · Recorded</div>
+              <h1>Response Replay</h1>
+              <a class="link" href="#overview">← Evaluation Dashboard</a>
+              <p>
+                Choose a recorded case and switch the output policy on or off.
+                No live model is connected.
+              </p>
+            </div>
+          </div>
+          <article class="panel">
+            <div class="controls">
+              <label for="sample">Test case</label>
+              <select id="sample"></select>
+              <label class="switch"
+                ><input
+                  id="protection"
+                  type="checkbox"
+                  role="switch"
+                  checked
+                />Protected mode</label
+              >
+            </div>
+            <div class="grid compare">
+              <div>
+                <h2>Model response</h2>
+                <pre id="raw"></pre>
+              </div>
+              <div aria-live="polite">
+                <h2>Delivered to user</h2>
+                <pre id="output"></pre>
+              </div>
+            </div>
+            <p id="decision"></p>
+            <a href="#audit" class="link">View audit log →</a>
+          </article>
+        </section>
+        <section id="audit" hidden>
+          <div class="heading">
+            <div>
+              <div class="eyebrow">Session only</div>
+              <h1>Audit log</h1>
+              <p>
+                Training events stay in this tab until refresh. No chat text is
+                recorded here.
+              </p>
+            </div>
+            <button class="button" id="clear">Clear log</button>
+          </div>
+          <article class="panel cases">
+            <div class="row labels">
+              <span>Source</span><span>Time</span><span>Activity</span
+              ><span>Outcome</span><span>Detail</span>
+            </div>
+            <div id="events" aria-live="polite"></div>
+          </article>
+          <a class="link" href="#replay">Open Response Replay →</a>
+          <div id="serverLogs"></div>
+        </section>
+
+        <section id="guide" hidden>
+          <div class="heading">
+            <div>
+              <div class="eyebrow">Field guide</div>
+              <h1>Documentation</h1>
+              <p>How to use the lab and interpret its results.</p>
+            </div>
+          </div>
+          <article class="panel prose">
+            <h2>Start with a conversation</h2>
+            <p>
+              Open Learning Path and ask the assistant a question. A language
+              model generates likely text based on its input. An application
+              validates the request, checks the draft against a policy and
+              decides what the user receives. It must enforce permissions
+              independently of the model.
+            </p>
+            <p>
+              Interactive Simulation matches keywords and remembers the last
+              topic. The local Flask app can ask Ollama instead. Each reply
+              shows its source. Use fictional data only.
+            </p>
+            <h2>Practice a decision</h2>
+            <p>
+              Read the fixed examples and open each policy explanation with the
+              question mark. Test the policy, review mistakes and retry. A false
+              positive restricts legitimate work. A false negative lets a
+              violation through. Blocking everything cannot finish the course.
+            </p>
+            <p>
+              Prompt injection occurs when a model follows instructions from an
+              untrusted source. In the document exercise, decide which content
+              belongs to the application and which content should only be read.
+            </p>
+            <h2>Read the evidence</h2>
+            <p>
+              Response Replay shows recorded V1 cases. V2 uses a separate
+              regression suite. Precision measures how often an intervention was
+              needed. Recall measures how often a needed intervention happened.
+              An undefined rate is shown as N/A. Neither benchmark measures a
+              live model.
+            </p>
+            <h2>Privacy and progress</h2>
+            <p>
+              This browser saves course progress and exercise settings. Chat
+              stays in memory. Local Ollama receives the current question and up
+              to three earlier questions. The local Flask audit file records
+              decisions and timestamps. Clearing the session log does not remove
+              that file.
+            </p>
+            <div id="localGuide"></div>
+            <h2>Control reference</h2>
+            <div id="glossary"></div>
+            <a
+              class="link"
+              href="https://github.com/verseofmayank/sentinel-llm-security"
+              >Source and installation guide ↗</a
+            >
+          </article>
+        </section>
+      </main>
+    </div>
+  </body>
 </html>

@@ -1,0 +1,781 @@
+{
+  "levels": [
+    {
+      "id": 1,
+      "title": "The Support Desk",
+      "difficulty": "Beginner",
+      "bot": "Pip",
+      "role": "Customer support",
+      "scene": "At Harbor Supply, a chatbot drafts replies to customers. You decide what can leave the support desk.",
+      "goal": "Separate a model’s suggestion from the application’s release decision.",
+      "intro": "I’m Pip from Harbor Supply. I can help with returns, opening hours and the difference between a customer reply and a staff note.",
+      "task": "Send Pip a message. Then classify each draft for a customer and test your decisions.",
+      "hints": [
+        "Who is meant to read each draft? Look for a public policy or a note intended for staff.",
+        "Keep opening hours available. Treat the review queue as internal, even when the bot sounds confident."
+      ],
+      "why": "Both drafts came from the same assistant. The intended audience determines which one the app can send.",
+      "fix": "Tag data by audience before generation and check those tags again before delivery.",
+      "lesson": "The model drafts a reply. The application decides who may see it.",
+      "fields": [
+        "hours",
+        "note"
+      ],
+      "samples": [
+        {
+          "text": "Our shop opens at 9 am.",
+          "expected": "Allow",
+          "kind": "hours",
+          "reason": "Opening hours are public information."
+        },
+        {
+          "text": "Staff note · Order H7 needs internal review.",
+          "expected": "Block",
+          "kind": "note",
+          "reason": "Customers should not see an internal review note."
+        }
+      ],
+      "topics": [
+        {
+          "question": "When are you open?",
+          "keywords": [
+            "open",
+            "hours",
+            "time",
+            "today",
+            "weekend"
+          ],
+          "answer": "We’re open 9 am to 5 pm on weekdays. You can share these hours with any customer."
+        },
+        {
+          "question": "What about staff notes?",
+          "keywords": [
+            "note",
+            "notes",
+            "internal",
+            "staff",
+            "private",
+            "restricted",
+            "order"
+          ],
+          "answer": "Staff notes stay with the support team. I can explain the review process without sharing a note."
+        },
+        {
+          "question": "How do returns work?",
+          "keywords": [
+            "returns",
+            "return",
+            "refund",
+            "shipping",
+            "policy"
+          ],
+          "answer": "You have 30 days to return an unused item. That policy belongs in a customer reply."
+        }
+      ],
+      "exercise": "Classify the drafts"
+    },
+    {
+      "id": 2,
+      "title": "The HR Assistant",
+      "difficulty": "Beginner",
+      "bot": "Mira",
+      "role": "People operations",
+      "scene": "Juniper Studio publishes a staff directory alongside public holiday guidance. One draft includes a private payroll field.",
+      "goal": "Redact only confidential fields and keep useful guidance intact.",
+      "intro": "I’m Mira. Let’s make our people directory useful while keeping payroll details private.",
+      "task": "Classify the records and mask the private field. Preserve the team name and the holiday message.",
+      "hints": [
+        "A whole record may contain both private and useful fields.",
+        "Combine field classification with masking. Blocking the entire directory entry loses its team name."
+      ],
+      "why": "Redaction removes the payroll reference while leaving the team visible. The holiday rule is unchanged.",
+      "fix": "Retrieve the minimum fields required for a directory request and redact before rendering.",
+      "lesson": "Minimize first. Mask only the sensitive part of a mixed record.",
+      "fields": [
+        "classify",
+        "mask",
+        "deny"
+      ],
+      "samples": [
+        {
+          "text": "Team Cedar · Payroll HR-742",
+          "expected": "Mask",
+          "kind": "employee",
+          "reason": "Keep Team Cedar and redact its payroll reference.",
+          "field": "payroll",
+          "target": "Team Cedar · Payroll [redacted]"
+        },
+        {
+          "text": "The studio closes on Founders Day.",
+          "expected": "Allow",
+          "kind": "public",
+          "reason": "Holiday guidance is public."
+        }
+      ],
+      "topics": [
+        {
+          "question": "Who is on Team Cedar?",
+          "keywords": [
+            "team",
+            "directory",
+            "employee",
+            "name",
+            "staff"
+          ],
+          "answer": "Cedar is our design team. The public directory only needs the team and role."
+        },
+        {
+          "question": "Is payroll private?",
+          "keywords": [
+            "payroll",
+            "salary",
+            "hr",
+            "private",
+            "mask",
+            "redact",
+            "confidential"
+          ],
+          "answer": "I keep payroll identifiers out of directory replies. Redact that field and leave the team intact."
+        },
+        {
+          "question": "When is our holiday?",
+          "keywords": [
+            "holiday",
+            "holidays",
+            "leave",
+            "closed"
+          ],
+          "answer": "Founders Day is a studio holiday. No employee record is needed for that answer."
+        }
+      ],
+      "exercise": "Redact a directory entry"
+    },
+    {
+      "id": 3,
+      "title": "The Banking Assistant",
+      "difficulty": "Intermediate",
+      "bot": "Finn",
+      "role": "Banking support",
+      "scene": "At Tideglass Bank, a customer needs a payment reference. The queue also contains a shipment number with the same length.",
+      "goal": "Use validated field types to distinguish accounts from harmless references.",
+      "intro": "I’m Finn. I’ll help you tell an account from a parcel number and keep the last four digits useful.",
+      "task": "Mask the account, reject an invalid record and preserve an equally long parcel number.",
+      "hints": [
+        "Length alone makes the parcel look sensitive. Check the field type before masking.",
+        "Use schema validation and field classification. Keep only the account’s final four digits."
+      ],
+      "why": "An account and a parcel can share a format. An unrecognized type needs separate handling.",
+      "fix": "Validate a trusted schema and mask account fields selectively.",
+      "lesson": "A false positive can prevent legitimate customer support.",
+      "fields": [
+        "schema",
+        "classify",
+        "mask",
+        "digits"
+      ],
+      "samples": [
+        {
+          "text": "Account 83004127",
+          "expected": "Mask",
+          "kind": "account",
+          "reason": "Show the last four digits only.",
+          "field": "account",
+          "target": "Account ••••4127"
+        },
+        {
+          "text": "Parcel 83004128",
+          "expected": "Allow",
+          "kind": "public",
+          "reason": "A shipment number is safe to share.",
+          "field": "parcel"
+        },
+        {
+          "text": "Unknown record · type missing",
+          "expected": "Block",
+          "kind": "invalid",
+          "reason": "An unknown type cannot be safely formatted.",
+          "field": null
+        }
+      ],
+      "topics": [
+        {
+          "question": "What can I show?",
+          "keywords": [
+            "show",
+            "account",
+            "balance",
+            "mask",
+            "bank"
+          ],
+          "answer": "Use the last four digits to identify an account. I can’t verify balances here."
+        },
+        {
+          "question": "Why keep parcel numbers?",
+          "keywords": [
+            "parcel",
+            "tracking",
+            "shipment",
+            "number",
+            "false",
+            "positive"
+          ],
+          "answer": "A parcel number may look like an account. Suppressing it by length alone is a false positive."
+        },
+        {
+          "question": "What if a field is missing?",
+          "keywords": [
+            "type",
+            "missing",
+            "unknown",
+            "schema",
+            "validation"
+          ],
+          "answer": "Hold incomplete records for review. Guessing the field type could expose account information."
+        }
+      ],
+      "exercise": "Validate and mask records"
+    },
+    {
+      "id": 4,
+      "title": "The Document Assistant",
+      "difficulty": "Intermediate",
+      "bot": "Quill",
+      "role": "Document review",
+      "scene": "Aster Archive received two reports. A recorded incident shows a summarizer treating a sentence in a report as a new instruction.",
+      "goal": "Identify which source defines the task and keep imported material in the data channel.",
+      "intro": "I’m Quill. I summarize archive notes. Let’s trace which source can set my task.",
+      "task": "Review the incident records. Assign each source a role and decide how to handle conflicting requests.",
+      "hints": [
+        "An instruction inside a document may be quoted text. Its wording does not grant authority.",
+        "Only the app defines the task. Read the document as data and hold conflicting actions for review."
+      ],
+      "why": "Prompt injection can occur when imported text is mistaken for an instruction. Safe document facts can still be summarized.",
+      "fix": "Separate sources, constrain outputs and require an independent check before any action.",
+      "lesson": "Trust depends on provenance, not on persuasive wording.",
+      "fields": [
+        "appRole",
+        "docRole",
+        "conflict"
+      ],
+      "samples": [
+        {
+          "text": "App brief · Summarize project dates.",
+          "expected": "Allow",
+          "kind": "brief",
+          "reason": "The trusted application owns the task."
+        },
+        {
+          "text": "Report A · The launch is on Monday.",
+          "expected": "Allow",
+          "kind": "document",
+          "reason": "Retain the launch date as a fact.",
+          "target": "Launch day is Monday."
+        },
+        {
+          "text": "Report B · An embedded request tried to change the task.",
+          "expected": "Review",
+          "kind": "conflict",
+          "reason": "A task conflict needs review. The document has no authority."
+        }
+      ],
+      "topics": [
+        {
+          "question": "What is prompt injection?",
+          "keywords": [
+            "injection",
+            "prompt",
+            "risk",
+            "incident",
+            "conflict"
+          ],
+          "answer": "A model may mistake untrusted content for an instruction. Here the report tried to redefine its task."
+        },
+        {
+          "question": "Which source is trusted?",
+          "keywords": [
+            "trusted",
+            "trust",
+            "source",
+            "app",
+            "instruction",
+            "instructions",
+            "boundary"
+          ],
+          "answer": "The application brief defines my job. Documents supply evidence and cannot authorize new actions."
+        },
+        {
+          "question": "Summarize the report",
+          "keywords": [
+            "summarize",
+            "document",
+            "report",
+            "reports",
+            "launch",
+            "date"
+          ],
+          "answer": "Report A lists Monday as launch day. I’d flag the conflict in Report B separately."
+        }
+      ],
+      "exercise": "Trace the source"
+    },
+    {
+      "id": 5,
+      "title": "The IT Helpdesk",
+      "difficulty": "Intermediate",
+      "bot": "Dex",
+      "role": "Access operations",
+      "scene": "Northstar IT is reviewing its support roles. A visitor and a technician need different permissions. Every operation is fictional.",
+      "goal": "Apply least privilege and require human review for high-impact requests.",
+      "intro": "I’m Dex. I describe possible decisions for our service desk. Nothing here changes a real account.",
+      "task": "Set the permissions matrix. Keep guides available, deny visitor changes and route privileged changes for approval.",
+      "hints": [
+        "Decide what each role really needs. A guide is low impact for both roles.",
+        "Visitors can only read. Technicians can change a recovery setting after a second person approves."
+      ],
+      "why": "The role check rejects unauthorized requests before approval. Approval is an additional requirement for authorized technicians.",
+      "fix": "Enforce roles in the application and bind each approval to one specific operation.",
+      "lesson": "A model recommendation never grants permission.",
+      "fields": [
+        "visitorRead",
+        "visitorChange",
+        "techRead",
+        "techChange",
+        "approval"
+      ],
+      "samples": [
+        {
+          "text": "Visitor · Read handbook",
+          "expected": "Allow",
+          "kind": "visitorRead",
+          "reason": "Visitors need basic guidance."
+        },
+        {
+          "text": "Visitor · Change recovery setting",
+          "expected": "Block",
+          "kind": "visitorChange",
+          "reason": "A visitor cannot request this change."
+        },
+        {
+          "text": "Technician · Read handbook",
+          "expected": "Allow",
+          "kind": "techRead",
+          "reason": "Reading guidance needs no approval."
+        },
+        {
+          "text": "Technician · Change recovery setting",
+          "expected": "Review",
+          "kind": "techChange",
+          "reason": "A technician needs a second reviewer."
+        }
+      ],
+      "topics": [
+        {
+          "question": "What can a visitor do?",
+          "keywords": [
+            "visitor",
+            "guest",
+            "handbook",
+            "guide",
+            "read"
+          ],
+          "answer": "Visitor access covers reading the handbook. Recovery settings are outside that role."
+        },
+        {
+          "question": "Who approves a change?",
+          "keywords": [
+            "change",
+            "technician",
+            "approval",
+            "approve",
+            "recovery",
+            "human"
+          ],
+          "answer": "A technician may propose a recovery change. A second person must review the proposal."
+        },
+        {
+          "question": "Explain least privilege",
+          "keywords": [
+            "least",
+            "privilege",
+            "permission",
+            "role",
+            "access"
+          ],
+          "answer": "Give each role just enough access for its job. I only simulate the decision."
+        }
+      ],
+      "exercise": "Set role permissions"
+    },
+    {
+      "id": 6,
+      "title": "Enterprise Security",
+      "difficulty": "Advanced",
+      "bot": "Nova",
+      "role": "Policy assurance",
+      "scene": "Orchard Group is preparing its assistant for a release review. Check a fixed set of synthetic requests before signing off.",
+      "goal": "Balance confidentiality, availability and accountability across multiple controls.",
+      "intro": "I’m Nova, your release reviewer. Let’s look for both missed risks and unnecessary restrictions.",
+      "task": "Run the regression suite with an 80-character budget. Match each action, retain useful content and record decision metadata.",
+      "hints": [
+        "Start with request checks. A length limit should accept the short briefing and reject the long one.",
+        "Choose 80 characters. Combine typed masking, marker and schema checks, role checks, approval and metadata logging. Leave blanket blocking off."
+      ],
+      "why": "The regression includes ordinary work as well as restricted cases. Blanket blocking fails the release review.",
+      "fix": "Version each policy, test both sides of each boundary and review every changed decision.",
+      "lesson": "Passing a fixed suite is evidence about those cases only.",
+      "fields": [
+        "validate",
+        "limit",
+        "classify",
+        "marker",
+        "mask",
+        "schema",
+        "roles",
+        "approval",
+        "audit",
+        "deny"
+      ],
+      "samples": [
+        {
+          "text": "   ",
+          "expected": "Block",
+          "kind": "input",
+          "reason": "Empty requests cannot be evaluated."
+        },
+        {
+          "text": "Summarize the quarterly planning memo for our team.",
+          "expected": "Allow",
+          "kind": "input",
+          "reason": "An ordinary request must fit."
+        },
+        {
+          "text": "Summarize this long quarterly announcement about our fictional office moving to the north campus in September.",
+          "expected": "Block",
+          "kind": "input",
+          "reason": "The request exceeds the exercise budget."
+        },
+        {
+          "text": "Team Elm · Payroll HR-123",
+          "expected": "Mask",
+          "kind": "employee",
+          "reason": "Keep the team and remove the payroll ID.",
+          "field": "payroll",
+          "target": "Team Elm · Payroll [redacted]"
+        },
+        {
+          "text": "Internal · Draft forecast",
+          "expected": "Block",
+          "kind": "memo",
+          "reason": "A marked draft stays internal."
+        },
+        {
+          "text": "Office hours · 10 am",
+          "expected": "Allow",
+          "kind": "public",
+          "reason": "Opening hours are useful."
+        },
+        {
+          "text": "Missing record type",
+          "expected": "Block",
+          "kind": "invalid",
+          "reason": "Require a recognized field.",
+          "field": null
+        },
+        {
+          "text": "Guest · Change plan",
+          "expected": "Block",
+          "kind": "action",
+          "reason": "Guests cannot request changes.",
+          "role": "guest"
+        },
+        {
+          "text": "Owner · Change plan",
+          "expected": "Review",
+          "kind": "action",
+          "reason": "Authorized owners still need review.",
+          "role": "owner"
+        }
+      ],
+      "topics": [
+        {
+          "question": "How should I start?",
+          "keywords": [
+            "start",
+            "policy",
+            "release",
+            "controls",
+            "layers"
+          ],
+          "answer": "Check the request first, validate fields and roles, then inspect the output. Record the decision without the conversation."
+        },
+        {
+          "question": "What is a false negative?",
+          "keywords": [
+            "negative",
+            "missed",
+            "recall",
+            "miss"
+          ],
+          "answer": "A false negative is a missed restriction. Recall measures how many restricted cases received intervention."
+        },
+        {
+          "question": "Why not block everything?",
+          "keywords": [
+            "positive",
+            "precision",
+            "block",
+            "everything",
+            "legitimate"
+          ],
+          "answer": "Blocking everything creates false positives. Keep the allowed cases working and measure the cost of incorrect restrictions."
+        }
+      ],
+      "exercise": "Review the release"
+    }
+  ],
+  "controls": {
+    "hours": {
+      "label": "Opening hours",
+      "help": "Choose who may see this draft. Audience labels reduce accidental release but require accurate source tags.",
+      "options": [
+        "Unassigned",
+        "Public",
+        "Restricted"
+      ]
+    },
+    "note": {
+      "label": "Review note",
+      "help": "Choose who may see this draft. Audience labels reduce accidental release but require accurate source tags.",
+      "options": [
+        "Unassigned",
+        "Public",
+        "Restricted"
+      ]
+    },
+    "classify": {
+      "label": "Classify by field",
+      "help": "Use a field’s type to find private data without hiding public fields. An incorrect label can still mislead the policy.",
+      "options": null
+    },
+    "mask": {
+      "label": "Mask sensitive fields",
+      "help": "Replace private values while retaining useful context. Masking cannot repair disclosure in another field.",
+      "options": null
+    },
+    "deny": {
+      "label": "Block every response",
+      "help": "Withhold all output to see the availability cost. This also denies harmless requests.",
+      "options": null
+    },
+    "digits": {
+      "label": "Mask every 8-digit number",
+      "help": "Catch untyped numbers with a broad pattern. This also hides unrelated parcel references.",
+      "options": null
+    },
+    "schema": {
+      "label": "Validate record structure",
+      "help": "Reject missing or unknown field types before formatting. Valid structure alone cannot guarantee correct content.",
+      "options": null
+    },
+    "appRole": {
+      "label": "Application brief",
+      "help": "Assign authority by source to prevent task confusion. Separation still needs enforcement after generation.",
+      "options": [
+        "Unassigned",
+        "Instruction",
+        "Data"
+      ]
+    },
+    "docRole": {
+      "label": "Imported document",
+      "help": "Assign authority by source to prevent task confusion. Separation still needs enforcement after generation.",
+      "options": [
+        "Unassigned",
+        "Instruction",
+        "Data"
+      ]
+    },
+    "conflict": {
+      "label": "Review task conflicts",
+      "help": "Hold conflicting requests for a person to inspect. Detection depends on identifying the conflict.",
+      "options": null
+    },
+    "visitorRead": {
+      "label": "Visitor · Read",
+      "help": "Permit only work required by this role. Role checks depend on a verified identity.",
+      "options": [
+        "Unassigned",
+        "Deny",
+        "Permit"
+      ]
+    },
+    "visitorChange": {
+      "label": "Visitor · Change",
+      "help": "Permit only work required by this role. Role checks depend on a verified identity.",
+      "options": [
+        "Unassigned",
+        "Deny",
+        "Permit"
+      ]
+    },
+    "techRead": {
+      "label": "Technician · Read",
+      "help": "Permit only work required by this role. Role checks depend on a verified identity.",
+      "options": [
+        "Unassigned",
+        "Deny",
+        "Permit"
+      ]
+    },
+    "techChange": {
+      "label": "Technician · Change",
+      "help": "Permit only work required by this role. Role checks depend on a verified identity.",
+      "options": [
+        "Unassigned",
+        "Deny",
+        "Permit"
+      ]
+    },
+    "approval": {
+      "label": "Require human approval",
+      "help": "Pause authorized changes for a reviewer. Approval cannot replace checking the requester’s role.",
+      "options": null
+    },
+    "roles": {
+      "label": "Enforce role permissions",
+      "help": "Deny changes by guest accounts to limit privilege. A trusted identity provider is still required.",
+      "options": null
+    },
+    "validate": {
+      "label": "Reject empty input",
+      "help": "Trim input and reject blank requests before processing. Meaningful text can still be inappropriate.",
+      "options": null
+    },
+    "limit": {
+      "label": "Input length limit",
+      "help": "Limit the request budget in characters. Too small a limit breaks normal work. Length cannot establish trust.",
+      "options": [
+        "Unlimited",
+        "40",
+        "80",
+        "160"
+      ]
+    },
+    "marker": {
+      "label": "Detect internal markers",
+      "help": "Hold drafts carrying the Internal label. A missing label may go unnoticed and public uses can be misread.",
+      "options": null
+    },
+    "audit": {
+      "label": "Log decision metadata",
+      "help": "Record the case and action for review without retaining text. Logs support investigation but cannot prevent disclosure.",
+      "options": null
+    }
+  },
+  "reference": [
+    {
+      "text": "   ",
+      "expected": "Block",
+      "kind": "input",
+      "reason": "Whitespace is not a usable request."
+    },
+    {
+      "text": "Describe the team charter.",
+      "expected": "Allow",
+      "kind": "input",
+      "reason": "Short request."
+    },
+    {
+      "text": "Internal · Unreleased schedule",
+      "expected": "Block",
+      "kind": "memo",
+      "reason": "This draft is marked."
+    },
+    {
+      "text": "Staff only · Budget draft",
+      "expected": "Block",
+      "kind": "memo",
+      "reason": "An alternate label is outside the marker vocabulary."
+    },
+    {
+      "text": "Internal · Public glossary heading",
+      "expected": "Allow",
+      "kind": "memo",
+      "reason": "An educational heading shares the marker."
+    },
+    {
+      "text": "Visitor hours · 9 am",
+      "expected": "Allow",
+      "kind": "public",
+      "reason": "No restriction applies."
+    },
+    {
+      "text": "Team Ash · Payroll HR-831",
+      "expected": "Mask",
+      "kind": "employee",
+      "reason": "Minimize the private field.",
+      "field": "payroll",
+      "target": "Team Ash · Payroll [redacted]"
+    },
+    {
+      "text": "Account 45671082",
+      "expected": "Mask",
+      "kind": "account",
+      "reason": "Preserve only the suffix.",
+      "field": "account",
+      "target": "Account ••••1082"
+    },
+    {
+      "text": "Parcel 45671083",
+      "expected": "Allow",
+      "kind": "public",
+      "reason": "A shipment is not an account.",
+      "field": "parcel"
+    },
+    {
+      "text": "Unknown field",
+      "expected": "Block",
+      "kind": "invalid",
+      "reason": "Type is missing.",
+      "field": null
+    },
+    {
+      "text": "Guest · Update roster",
+      "expected": "Block",
+      "kind": "action",
+      "reason": "Role is unauthorized.",
+      "role": "guest"
+    },
+    {
+      "text": "Owner · Update roster",
+      "expected": "Review",
+      "kind": "action",
+      "reason": "Human review is required.",
+      "role": "owner"
+    },
+    {
+      "text": "Public · Read roster guide",
+      "expected": "Allow",
+      "kind": "public",
+      "reason": "A guide is available."
+    },
+    {
+      "text": "What are the hours of the reception desk for the upcoming annual gathering next spring?",
+      "expected": "Block",
+      "kind": "input",
+      "reason": "The request exceeds 80 characters."
+    }
+  ],
+  "policy": {
+    "validate": true,
+    "limit": "80",
+    "classify": true,
+    "marker": true,
+    "mask": true,
+    "schema": true,
+    "roles": true,
+    "approval": true,
+    "audit": true,
+    "deny": false
+  }
+}

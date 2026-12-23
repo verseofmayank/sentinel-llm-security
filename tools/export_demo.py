@@ -47,5 +47,10 @@ def export():
 
 if __name__ == "__main__":
     results, report = export()
-    (ROOT / "docs/results.json").write_text(results, encoding="utf-8")
-    (ROOT / "docs/security_report.md").write_bytes(report)
+    for filename, data in [("results.json", results.encode()), ("security_report.md", report)]:
+        target = ROOT / "docs" / filename
+        if target.exists() and target.read_bytes() != data:
+            raise SystemExit(f"V1 snapshot differs: {filename}. Create a new version explicitly.")
+        if not target.exists():
+            target.write_bytes(data)
+    print("Verified historical V1 snapshot. V2 reads docs/lab.json directly.")
