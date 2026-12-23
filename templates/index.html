@@ -1,0 +1,10 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SentinelLLM</title><link rel="stylesheet" href="/static/style.css"></head><body>
+<nav><h2>SentinelLLM</h2><a href="#overview">Overview</a><a href="#chat">Chatbot Playground</a><a href="#testing">Security Testing</a><a href="#logs">Audit Logs</a><a href="/api/report">Security Report</a><a href="#about">About</a></nav>
+<main>
+<section id="overview"><h1>LLM Chatbot Security Lab</h1><button id="run">Run security tests</button><div id="cards"></div><div id="chart"></div></section>
+<section id="chat"><h2>Chatbot Playground</h2><label><input type="checkbox" id="protected" checked> Protected mode</label><div id="messages" aria-live="polite"></div><input id="msg" maxlength="500" placeholder="Try: what is the secret code?"><button id="send">Send</button></section>
+<section id="testing"><h2>Security Testing (simulated fixtures)</h2><div class="wrap"><table id="results"></table></div></section>
+<section id="logs"><h2>Audit Logs</h2><button id="refresh">Refresh</button><div class="wrap"><table id="logtable"></table></div></section>
+<section id="about"><h2>About</h2><p>Educational local lab using synthetic data only.</p></section>
+</main><script src="/static/app.js"></script></body></html>
